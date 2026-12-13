@@ -1,0 +1,69 @@
+Question,Answer
+What is the difference between dominant and recessive alleles?,"A dominant allele shows its trait whenever it is present, even with just one copy (e.g., Tt is tall). A recessive allele only shows its trait when there are two copies (e.g., tt is short); otherwise it is masked by the dominant allele. Dominant alleles are written with a capital letter and recessive alleles with a lowercase letter."
+What is the difference between codominance and incomplete dominance?,"Incomplete dominance: neither allele is fully dominant, so the phenotype is a blend of both (e.g., red x white snapdragons give pink flowers).
+Codominance: both alleles are fully expressed at the same time, side by side, with no blending (e.g., a flower with red and white patches, or AB blood type)."
+"Define the terms phenotype, genotype, homozygous, and heterozygous.","Phenotype: the physical trait you can observe (e.g., tall).
+Genotype: the combination of alleles an organism has for a gene (e.g., Tt).
+Homozygous: two identical alleles (TT or tt).
+Heterozygous: two different alleles (Tt)."
+What is a dihybrid cross and how do you set one up?,"A dihybrid cross tracks two traits at once. List each parent's four possible allele combinations in its gametes (e.g., TtGg gives TG, Tg, tG, tg) along the top and side of a 4x4 Punnett square, then fill in the 16 boxes. Crossing two double heterozygotes (TtGg x TtGg) gives a 9:3:3:1 phenotypic ratio."
+What is transformation?,"Transformation is when a cell (usually a bacterium) takes up foreign DNA from its environment and incorporates it, changing the cell's traits. It was discovered by Frederick Griffith in 1928 using pneumonia bacteria."
+What are the three components that make up a DNA molecule?,"A phosphate group, a deoxyribose sugar, and a nitrogenous base. Together these three parts form a nucleotide, the building block of DNA."
+What are the four nitrogenous bases? How are they paired?,"Adenine (A), thymine (T), guanine (G), and cytosine (C).
+A pairs with T, and G pairs with C. (In RNA, uracil (U) replaces thymine.)"
+What shape is DNA? Why is it important?,"DNA is a double helix, shaped like a twisted ladder. The sugar-phosphate backbone forms the outside and protects the bases on the inside. Because the two strands are complementary, each strand can serve as a template for copying (replication) and repairing DNA. The twisted shape also lets a huge amount of information pack into a small space."
+DNA base pairs are held together by ________ bonds. Why is it important that they are held together by a weak type of bond?,"Hydrogen bonds. They are weak enough that the two strands can be ""unzipped"" for replication and transcription, but there are so many of them that together they keep the DNA molecule stable."
+Describe the process of DNA replication.,"1. Helicase unwinds and separates the two strands at the origins of replication, forming replication forks.
+2. Primase adds a short RNA primer to give DNA polymerase a starting point.
+3. DNA polymerase adds complementary nucleotides (5' to 3') using each old strand as a template. The leading strand is built continuously; the lagging strand is built in Okazaki fragments.
+4. DNA ligase joins the fragments, and DNA polymerase proofreads for errors.
+Result: two identical DNA molecules, each with one old and one new strand."
+What are the purposes of DNA polymerase and DNA helicase?,"DNA helicase unwinds the double helix and separates the two strands by breaking the hydrogen bonds between bases.
+DNA polymerase builds the new strand by adding complementary nucleotides, and proofreads to fix mistakes."
+What is the difference in the origin of replication between prokaryotes and eukaryotes?,"Prokaryotes have a single origin of replication on their circular chromosome. Eukaryotes have many origins of replication on each linear chromosome, because their DNA is much larger and copying from many places at once is faster."
+DNA replication is said to be semiconservative. What does this mean?,"Each new DNA molecule keeps one original (old) strand and gets one newly made strand. This was confirmed by the Meselson and Stahl experiment."
+How do you create a new DNA strand from a template strand?,"Match each base with its complement: A with T, T with A, C with G, G with C. The new strand runs in the opposite direction (antiparallel).
+Example: template 5'-ATGCCTAG-3' gives new strand 3'-TACGGATC-5'."
+What is the difference between transcription and translation?,"Transcription: DNA is copied into mRNA. It happens in the nucleus and is done by RNA polymerase.
+Translation: mRNA is read to build a protein (a chain of amino acids). It happens at the ribosome, with tRNA bringing the amino acids."
+What are three differences between DNA and RNA?,"1. DNA has deoxyribose sugar; RNA has ribose sugar.
+2. DNA is double-stranded; RNA is single-stranded.
+3. DNA has thymine (T); RNA has uracil (U) instead."
+Describe the different types of RNA and their purposes.,"mRNA (messenger RNA): carries the genetic code from DNA to the ribosome.
+tRNA (transfer RNA): brings amino acids to the ribosome and matches them to the mRNA codons using its anticodon.
+rRNA (ribosomal RNA): makes up the ribosome and helps join amino acids together with peptide bonds."
+What is the genetic code?,"The genetic code is the set of rules a cell uses to translate the sequence of mRNA into amino acids. Each group of three bases (a codon) stands for a specific amino acid, or a start or stop signal."
+What are codons? How many are there?,"Codons are sequences of three nucleotides in mRNA that code for a specific amino acid or signal to stop protein synthesis. There are 64 codons (4 x 4 x 4): 61 code for amino acids (AUG is also the start codon) and 3 are stop codons."
+What is an anticodon?,"An anticodon is a sequence of three nucleotides on a transfer RNA (tRNA) that is complementary to a specific codon on messenger RNA. Example: the codon AUG pairs with the anticodon UAC."
+What is the process by which DNA creates a protein? Know the steps involved.,"1. Transcription (in the nucleus): RNA polymerase copies a gene's DNA into mRNA. In eukaryotes the mRNA is processed (5' cap, poly-A tail, introns spliced out).
+2. The mRNA leaves the nucleus and travels to a ribosome.
+3. Translation (at the ribosome): the ribosome reads the mRNA codons starting at AUG. tRNAs bring the matching amino acids, which are joined by peptide bonds.
+4. At a stop codon the chain is released and folds into a protein."
+"The genetic code is said to be universal, unambiguous, and redundant. What does this mean?","Universal: the same code is used by almost all living organisms.
+Unambiguous: each codon codes for only one amino acid.
+Redundant: more than one codon can code for the same amino acid."
+What are the differences between meiosis and mitosis?,"Mitosis: one division that produces 2 identical diploid daughter cells. Used for growth and repair of body cells.
+Meiosis: two divisions that produce 4 genetically different haploid cells (gametes). Includes crossing-over. Used for sexual reproduction."
+What are gametes?,"Gametes are specialized reproductive cells (sperm and egg) that contain a haploid set of chromosomes, which is half the normal number (23 in humans). Two gametes fuse at fertilization to form a diploid zygote."
+Why is it important that meiosis is how gametes are produced?,"Meiosis halves the chromosome number, so when two gametes join at fertilization, the offspring has the correct diploid number (in humans, 23 + 23 = 46). Meiosis also creates genetic variation through crossing-over and independent assortment, so offspring are different from their parents and siblings."
+"Define the following terms, then rank them from smallest to largest: community, population, species, biome, ecosystem.","Species: a group of similar organisms that can interbreed and produce fertile offspring.
+Population: all the members of one species living in an area.
+Community: all the populations of different species living in an area.
+Ecosystem: a community plus its nonliving (abiotic) environment, such as water, soil, and climate.
+Biome: a large region with a similar climate and similar ecosystems (e.g., desert, tundra, rainforest).
+Smallest to largest: species, population, community, ecosystem, biome."
+What are heterotrophs? What are different types of heterotrophs?,"Heterotrophs are organisms that cannot make their own food and must eat other organisms for energy. Types:
+Herbivores: eat plants.
+Carnivores: eat animals.
+Omnivores: eat both plants and animals.
+Decomposers: break down dead material (e.g., fungi, bacteria).
+Detritivores and scavengers: eat dead organisms and waste (e.g., earthworms, vultures)."
+What is a food chain? How does it differ from a food web?,"A food chain is a single, linear path showing how energy passes from one organism to the next (e.g., grass, then rabbit, then fox). A food web is many food chains connected together, showing that most organisms eat, and are eaten by, more than one species. Food webs are a more realistic picture of an ecosystem."
+What does carrying capacity mean? How does it relate to limiting factors?,"Carrying capacity is the largest population size an environment can support over time. Limiting factors, such as food, water, space, predators, and disease, determine the carrying capacity: as a population grows and these resources run short, its growth slows and levels off at the carrying capacity."
+What is speciation?,"Speciation is the evolutionary process by which populations evolve to become distinct species. It usually happens when populations become isolated (for example, geographically) and change so much that they can no longer interbreed."
+What is genetic drift?,"Genetic drift is a random change in how common certain alleles are in a population, caused by chance rather than natural selection. It has the biggest effect in small populations. Examples: the bottleneck effect (a disaster wipes out most of a population) and the founder effect (a few individuals start a new population)."
+What are autotrophs (aka primary producers)? How do they relate to photosynthesis?,"Autotrophs are organisms that make their own food, usually from sunlight. Most do this through photosynthesis, which uses carbon dioxide, water, and sunlight to make glucose and oxygen. Plants, algae, and some bacteria are autotrophs. They form the base of every food chain."
+"Define the term niche. Give examples of the resources, physical aspects, and biological aspects of a niche.","A niche is the role a species plays in its ecosystem: everything it needs to survive and everything it does.
+Resources: food, water, shelter.
+Physical (abiotic) aspects: temperature range, sunlight, soil type, humidity.
+Biological (biotic) aspects: its predators, prey, competitors, and the other species it interacts with."
