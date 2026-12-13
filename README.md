@@ -120,8 +120,41 @@ Also copy the updated code into [`apps-script/Code.gs`](apps-script/Code.gs) her
 ## Ideas for later
 - Pick a name
 - Spaced repetition (show cards you know less often)
-- Quiz mode: type the answer, or multiple choice
+- Multiple choice (wrong options taken from other cards' answers)
+- Fill in the blank (hide key words in the answer)
+- Difficulty levels: a card is only "mastered" once it's passed at a harder level (flip → multiple choice → fill in the blank → type/speak)
+- Reverse cards (show the answer, ask for the term)
+- Timed rounds
+- Reworded questions (AI writes a new version of each question so answers can't just be memorized)
+- Follow-up "why?" questions (AI asks a follow-up after a correct answer)
 - Streaks / study history
+
+### ⭐ Planned: type or speak the answer, graded by AI against key points
+**Goal:** make studying harder and *prove* the material is known, without requiring word-for-word answers.
+
+**How it would work:**
+1. Each card gets a **Key Points** column in the sheet (one point per line), e.g. for the crossing-over card: `Prophase I` / `Homologous chromosomes swap pieces of DNA` / `Increases genetic variation`. Claude can draft key points for all existing cards; the parent reviews and edits them in the sheet. A "✨ Suggest key points" button in the card editor would draft them for new cards.
+2. The student **types** the answer, or **speaks** it (the phone keyboard's microphone already works; an in-app 🎤 button using the browser's speech recognition is optional and works best in Chrome/Android).
+3. Claude compares the answer with each key point **for meaning, not exact words**, and returns ✓ covered / ◐ partly / ✗ missed for each point (quoting the words that matched), an overall score, and one line of feedback.
+4. The app shows the checklist, spells out the missed pieces, and shows the full model answer. A card counts as "got it" only above a pass mark (e.g. 75% of key points).
+
+**Details:**
+- Short exact answers (e.g. "8", DNA/mRNA sequences) are checked directly with no AI call: instant and free.
+- An **override** button lets the parent change an unfair grade (recorded).
+- **Offline fallback:** simple word matching against the key points, or self-grading.
+- Pair it with **Test mode** (no self-grading, score shown only at the end) and a **Results tab** in the sheet that logs each typed answer, its score and the date, so the parent can see exactly what was written.
+
+**Setup needed:** an Anthropic Console account (console.anthropic.com, separate from a Claude.ai subscription) with prepaid credit and a monthly spending limit. The API key goes in the Apps Script (Script Properties), next to the passcode, and **never** in this public repository. The Apps Script would make the call to Claude, so the key never reaches the browser.
+
+**Estimated cost** (Anthropic prices as of Nov 2026; ~700 tokens in and ~500 out per graded answer):
+
+| Model | One pass through 81 cards | Full deck daily for a month |
+|---|---|---|
+| Claude Haiku 5.5 | ~3¢ | ~$1 |
+| Claude Sonnet 5.5 (suggested) | ~50¢ | ~$15 |
+| Claude Opus 5.5 | ~$1.05 | ~$32 |
+
+Suggested plan: test Haiku and Sonnet on a handful of real answers first, and use Haiku if it grades as fairly as Sonnet.
 
 ---
 
