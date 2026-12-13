@@ -4,6 +4,36 @@ A flash card study app that reads its cards from a Google Sheet and saves your p
 
 **Live app:** https://quanterius.github.io/flashcards/
 
+> **Starting a new Claude session?** Say: *"Clone https://github.com/Quanterius/flashcards and read the README, especially Project status. I want to [your change]."*
+
+---
+
+## Project status (last updated December 2026)
+
+**What's live and working**
+- **Flash card mode:** flip cards (tap, swipe or keyboard), mark Got it / Missed it, confetti or ✕, results screen with "practice the ones I missed", progress saved to the sheet.
+- **Test mode:** 4-option multiple choice and fill-in-the-blank questions (10 / 20 / all), instant feedback, review of missed questions, retake missed. Every finished test is logged to the sheet's **Test Results** tab.
+- **Card editor (✎):** search, add, edit and delete cards and their test questions. Changes save straight to the sheet.
+- Works offline (it queues progress and sends it later) and can be added to a phone's home screen.
+
+**The Google Sheet ("Flash Cards" in the owner's Google Drive)**
+- One subject tab: **Bio Part B**, with 81 Biology cards from Homework #6 (Mendelian genetics), Homework #7 (central dogma) and the Test 3 study guide.
+- All 81 cards have test questions in columns G–L (41 fill-in-the-blank, 40 multiple choice), loaded with `importTests` from [`data/bio-tests.csv`](data/bio-tests.csv).
+- **Test Results** tab: the test log (created by the app).
+
+**The Apps Script messenger**
+- **Version 2** is deployed (code backed up in [`apps-script/Code.gs`](apps-script/Code.gs)). Web address: `apiUrl` in [`config.js`](config.js).
+- The passcode is in Script Properties (`PASSCODE`), not in the code.
+- After any code change: Deploy → **Manage deployments** → ✏️ → **New version** (never *New deployment*, which changes the web address).
+
+**Known quirks**
+- One card (#3, "Why did the recessive trait disappear…") has the ID `3917396`, because Google Sheets dropped its leading zero. It works fine. IDs created from now on start with a letter, so this can't happen again.
+- The old Homework #6 tab name `mendelian-genetics` may still be remembered on devices that used the app early on. The app switches to the first real tab automatically.
+
+**Next up (see [Ideas for later](#ideas-for-later))**
+- The planned **typed or spoken answers, graded by AI against key points**. Its full design and cost estimate are below.
+- Picking a name for the app.
+
 ---
 
 ## How it works (the big picture)
@@ -19,7 +49,7 @@ There are three pieces:
 ```
   Phone / computer            Google                       Google Sheet
  ┌───────────────┐  asks for  ┌──────────────────┐ reads/ ┌──────────────┐
- │  The app      │ ─────────► │  Apps Script     │ writes │  Biology tab │
+ │  The app      │ ─────────► │  Apps Script     │ writes │  Bio Part B  │
  │ (GitHub Pages)│ ◄───────── │  "messenger"     │ ◄────► │  (more tabs) │
  └───────────────┘   cards    └──────────────────┘        └──────────────┘
 ```
