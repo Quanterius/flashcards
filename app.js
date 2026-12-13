@@ -31,6 +31,8 @@
     cards: [],
     filter: 'all',
     order: 'shuffle',
+    mode: store.get('mode', 'study'),   // 'study' (flash cards) or 'test' (multiple choice)
+    testCount: '10',
     session: null,
     flipped: false,
     busy: false,
@@ -60,8 +62,12 @@
 
   /* ---------- Progress queue ---------- */
   function queueResult(id, correct) {
+    queueAction({ action: 'result', tab: state.tab, id: id, correct: correct });
+  }
+
+  function queueAction(item) {
     const q = store.get('queue', []);
-    q.push({ action: 'result', tab: state.tab, id: id, correct: correct });
+    q.push(item);
     store.set('queue', q);
     updateSyncBadge();
     flushQueue();
@@ -81,8 +87,9 @@
             toast('Wrong passcode. Progress is kept on this device until you fix it in ⚙', true);
             break;
           }
-          if (!(e.fromServer && /not found/i.test(e.message))) break; // offline etc. Try again later.
-          // "not found" means the card was deleted: drop this item and carry on.
+          if (!(e.fromServer && /not found|unknown action/i.test(e.message))) break; // offline etc. Try again later.
+          // "not found" means the card was deleted; "unknown action" means the Apps Script
+          // is an older version. Either way, drop this item and carry on.
         }
         const q = store.get('queue', []);
         q.shift();
@@ -95,7 +102,7 @@
   // Re-apply results that haven't reached the sheet yet, so the numbers stay right.
   function applyPending() {
     store.get('queue', []).forEach((item) => {
-      if (item.tab !== state.tab) return;
+      if (item.action !== 'result' || item.tab !== state.tab) return;
       const c = state.cards.find((x) => x.id === item.id);
       if (c) c[item.correct ? 'correct' : 'missed']++;
     });
@@ -170,7 +177,7 @@
     $$('.view').forEach((v) => v.classList.toggle('active', v.id === 'view-' + name));
     $('#btn-back').hidden = name === 'home';
     $('#btn-manage').hidden = name !== 'home';
-    $('#btn-reload').hidden = name === 'study';
+    $('#btn-reload').hidden = name === 'study' || name === 'test';
     window.scrollTo(0, 0);
   }
 
@@ -202,10 +209,23 @@
     $('#mastery-hint').textContent =
       'A card is mastered once you\'ve got it right ' + CFG.masteryLead + ' more times than you\'ve missed it.';
 
+    // Mode: flash cards or test
+    const testMode = state.mode === 'test';
+    const pool = modeCards();
+    $$('#mode .mode-btn').forEach((b) => b.classList.toggle('selected', b.dataset.value === state.mode));
+    $('#order-box').hidden = testMode;
+    $('#count-box').hidden = !testMode;
+    $('#btn-start').textContent = testMode ? 'Start test' : 'Start studying';
+    $('#mode-hint').textContent = testMode
+      ? (pool.length
+        ? pool.length + ' cards have test questions. Pick the right answer out of 4. No flipping!'
+        : 'No test questions yet. Add them in the sheet (columns G–L) or with ✎.')
+      : 'Flip each card and say whether you got it.';
+
     const filterBox = $('#filter');
     filterBox.innerHTML = '';
     FILTERS.forEach((f) => {
-      const n = cards.filter(f.test).length;
+      const n = pool.filter(f.test).length;
       const b = document.createElement('button');
       b.className = 'choice' + (state.filter === f.value ? ' selected' : '');
       b.dataset.value = f.value;
@@ -215,11 +235,11 @@
     });
     // If the chosen filter has no cards, fall back to "All".
     const current = FILTERS.find((f) => f.value === state.filter);
-    if (!cards.some(current.test)) {
+    if (!pool.some(current.test)) {
       state.filter = 'all';
       filterBox.querySelector('[data-value="all"]').classList.add('selected');
     }
-    $('#btn-start').disabled = cards.length === 0;
+    $('#btn-start').disabled = pool.length === 0;
     updateSyncBadge();
   }
 
@@ -235,12 +255,145 @@
     showCard();
   }
 
+  function modeCards() {
+    return state.mode === 'test' ? state.cards.filter((c) => c.test) : state.cards;
+  }
+
   function startFromHome() {
     const f = FILTERS.find((x) => x.value === state.filter);
-    let ids = state.cards.filter(f.test).map((c) => c.id);
+    let ids = modeCards().filter(f.test).map((c) => c.id);
+    if (state.mode === 'test') {
+      ids = shuffle(ids);
+      if (state.testCount !== 'all') ids = ids.slice(0, Number(state.testCount));
+      return startTest(ids);
+    }
     if (state.order === 'shuffle') ids = shuffle(ids);
     startSession(ids);
   }
+
+  /* ---------- Test mode (multiple choice) ---------- */
+  function startTest(ids) {
+    if (!ids.length) return;
+    state.session = { mode: 'test', ids: ids, i: 0, right: 0, wrong: 0, missed: [], picks: {} };
+    show('test');
+    showQuestion();
+  }
+
+  function showQuestion() {
+    const s = state.session;
+    while (s.i < s.ids.length && !(currentCard() && currentCard().test)) s.i++;
+    if (s.i >= s.ids.length) return finish();
+    const c = currentCard();
+    const t = c.test;
+    state.answered = false;
+
+    const card = document.createElement('div');
+    card.className = 'qcard ' + t.type;
+    card.innerHTML = '<div class="qtype">' + (t.type === 'blank' ? '✏️ Fill in the blank' : '🔤 Multiple choice') +
+      '</div><div class="qtext"></div>';
+    const qtext = card.querySelector('.qtext');
+    if (t.type === 'blank' && t.question.includes('____')) {
+      const parts = t.question.split('____');
+      qtext.appendChild(document.createTextNode(parts[0]));
+      const gap = document.createElement('span');
+      gap.className = 'gap';
+      gap.textContent = '______';
+      qtext.appendChild(gap);
+      qtext.appendChild(document.createTextNode(parts.slice(1).join('____')));
+    } else {
+      qtext.textContent = t.question;
+    }
+
+    const options = shuffle([t.answer].concat(t.wrong));
+    const list = document.createElement('div');
+    list.className = 'options';
+    options.forEach((text, n) => {
+      const b = document.createElement('button');
+      b.className = 'option';
+      b.innerHTML = '<span class="letter">' + 'ABCD'[n] + '</span><span class="otext"></span>';
+      b.querySelector('.otext').textContent = text;
+      b.dataset.correct = text === t.answer ? '1' : '';
+      b.addEventListener('click', () => choose(b));
+      list.appendChild(b);
+    });
+
+    const feedback = document.createElement('div');
+    feedback.className = 'feedback';
+
+    const stage = $('#test-stage');
+    stage.innerHTML = '';
+    stage.appendChild(card);
+    stage.appendChild(list);
+    stage.appendChild(feedback);
+    $('#btn-next').hidden = true;
+
+    $('#test-counter').textContent = (s.i + 1) + ' / ' + s.ids.length;
+    $('#test-progress-fill').style.width = (s.i / s.ids.length * 100) + '%';
+    $('#test-right').textContent = '✓ ' + s.right;
+    $('#test-wrong').textContent = '✗ ' + s.wrong;
+  }
+
+  function choose(btn) {
+    if (state.answered) return;
+    state.answered = true;
+    const s = state.session;
+    const c = currentCard();
+    const correct = btn.dataset.correct === '1';
+    const buttons = $$('#test-stage .option');
+    buttons.forEach((b) => {
+      b.disabled = true;
+      if (b.dataset.correct === '1') b.classList.add('correct');
+      else if (b !== btn) b.classList.add('dim');
+    });
+
+    const gap = $('#test-stage .gap');
+    if (gap) {
+      gap.textContent = c.test.answer;
+      gap.classList.add('filled');
+    }
+
+    if (correct) {
+      s.right++;
+      confetti(btn.getBoundingClientRect());
+      $('#test-stage .feedback').textContent = pick(['Correct! 🎉', 'Nailed it! ✨', 'Yes! 🙌', 'Exactly right! 💯']);
+    } else {
+      s.wrong++;
+      s.missed.push(c.id);
+      s.picks[c.id] = btn.querySelector('.otext').textContent;
+      btn.classList.add('wrong');
+      bigX();
+      const card = $('#test-stage .qcard');
+      card.classList.add('shake');
+      setTimeout(() => card.classList.remove('shake'), 400);
+      $('#test-stage .feedback').textContent = 'Not quite. The right answer is highlighted in green.';
+    }
+
+    c[correct ? 'correct' : 'missed']++;
+    c.lastStudied = new Date().toISOString();
+    store.set('cards.' + state.tab, state.cards);
+    queueResult(c.id, correct);
+
+    $('#test-right').textContent = '✓ ' + s.right;
+    $('#test-wrong').textContent = '✗ ' + s.wrong;
+    const next = $('#btn-next');
+    next.textContent = s.i + 1 >= s.ids.length ? 'See my score →' : 'Next →';
+    next.hidden = false;
+    next.focus({ preventScroll: true });
+  }
+
+  async function nextQuestion() {
+    if (!state.answered || state.busy) return;
+    state.busy = true;
+    const card = $('#test-stage .qcard');
+    if (card) card.classList.add('leave');
+    $$('#test-stage .option').forEach((b) => { b.style.transition = 'opacity 0.25s'; b.style.opacity = 0; });
+    await wait(300);
+    state.session.i++;
+    state.busy = false;
+    showQuestion();
+  }
+
+  function pick(list) { return list[Math.floor(Math.random() * list.length)]; }
 
   function currentCard() {
     const s = state.session;
@@ -346,9 +499,45 @@
     $('#done-title').textContent = title;
     $('#done-score').innerHTML =
       '<b>' + s.right + ' / ' + total + '</b> correct (' + pct + '%)';
+    const isTest = s.mode === 'test';
+    if (isTest) $('#done-title').textContent = 'Test complete: ' + title;
+
+    // In a test, list what was missed with the right answers.
+    const review = $('#done-review');
+    review.innerHTML = '';
+    review.hidden = !(isTest && s.missed.length);
+    if (isTest && s.missed.length) {
+      const h = document.createElement('h3');
+      h.textContent = 'Review what you missed';
+      review.appendChild(h);
+      s.missed.forEach((id) => {
+        const c = state.cards.find((x) => x.id === id);
+        if (!c || !c.test) return;
+        const item = document.createElement('div');
+        item.className = 'review-item';
+        item.innerHTML = '<div class="rq"></div><div class="ra"></div><div class="ry"></div>';
+        item.querySelector('.rq').textContent = c.test.question;
+        item.querySelector('.ra').textContent = '✓ ' + c.test.answer;
+        item.querySelector('.ry').textContent = '✗ You picked: ' + (s.picks[id] || '');
+        review.appendChild(item);
+      });
+    }
+
+    // Save a record of the test in the sheet's "Test Results" tab.
+    if (isTest && total) {
+      queueAction({
+        action: 'testResult', tab: state.tab, score: s.right, total: total,
+        missed: s.missed.map((id) => {
+          const c = state.cards.find((x) => x.id === id);
+          return c ? (c.test ? c.test.question : c.question) : id;
+        })
+      });
+    }
+
     const retry = $('#btn-retry-missed');
     retry.hidden = s.missed.length === 0;
-    retry.textContent = 'Practice the ' + s.missed.length + ' I missed';
+    retry.textContent = (isTest ? 'Retake the ' : 'Practice the ') + s.missed.length + ' I missed';
+    $('#btn-again').textContent = isTest ? 'New test' : 'Study again';
     show('done');
     if (pct === 100) setTimeout(() => confettiRain(), 300);
   }
@@ -504,7 +693,8 @@
       li.style.animationDelay = Math.min(i, 15) * 0.02 + 's';
       li.innerHTML = '<div class="q"></div><div class="a"></div><div class="meta">' +
         '<span class="good">✓ ' + c.correct + '</span> &nbsp; <span class="bad">✗ ' + c.missed + '</span>' +
-        (isMastered(c) ? ' &nbsp; ⭐ Mastered' : '') + '</div>';
+        (isMastered(c) ? ' &nbsp; ⭐ Mastered' : '') +
+        (c.test ? ' &nbsp; 📝 Test question' : '') + '</div>';
       li.querySelector('.q').textContent = c.question;
       li.querySelector('.a').textContent = c.answer;
       li.addEventListener('click', () => openEditor(c));
@@ -525,6 +715,13 @@
     $('#edit-title').textContent = card ? 'Edit card' : 'New card';
     $('#edit-q').value = card ? card.question : '';
     $('#edit-a').value = card ? card.answer : '';
+    const t = (card && card.test) || null;
+    $('#edit-ttype').value = t ? t.type : 'choice';
+    $('#edit-tq').value = t && t.question !== card.question ? t.question : '';
+    $('#edit-tanswer').value = t ? t.answer : '';
+    ['#edit-tw1', '#edit-tw2', '#edit-tw3'].forEach((sel, i) => { $(sel).value = t ? (t.wrong[i] || '') : ''; });
+    $('#edit-test-status').textContent = t ? '(set up)' : '(none yet)';
+    $('#edit-test').open = false;
     $('#btn-delete').hidden = !card;
     $('#modal-edit').hidden = false;
     $('#edit-q').focus();
@@ -534,15 +731,30 @@
     const q = $('#edit-q').value.trim();
     const a = $('#edit-a').value.trim();
     if (!q) { toast('The question can\'t be empty', true); return; }
+
+    // Test question (optional)
+    const tAnswer = $('#edit-tanswer').value.trim();
+    const wrong = ['#edit-tw1', '#edit-tw2', '#edit-tw3'].map((s) => $(s).value.trim()).filter(Boolean);
+    const tType = $('#edit-ttype').value;
+    const tq = $('#edit-tq').value.trim();
+    let test = null;
+    if (tAnswer) {
+      if (wrong.length < 3) { $('#edit-test').open = true; toast('Add 3 wrong options for the test question', true); return; }
+      if (tType === 'blank' && !(tq || q).includes('____')) {
+        $('#edit-test').open = true; toast('A fill-in-the-blank question needs ____ where the blank goes', true); return;
+      }
+      test = { type: tType, question: tq, answer: tAnswer, wrong: wrong };
+    }
+
     const btn = $('#btn-save');
     btn.disabled = true; btn.textContent = 'Saving…';
     try {
       if (state.editing) {
-        const data = await apiPost({ action: 'update', tab: state.tab, id: state.editing.id, question: q, answer: a });
-        Object.assign(state.editing, { question: data.card.question, answer: data.card.answer });
+        const data = await apiPost({ action: 'update', tab: state.tab, id: state.editing.id, question: q, answer: a, test: test });
+        Object.assign(state.editing, { question: data.card.question, answer: data.card.answer, test: data.card.test });
         toast('Card saved ✓');
       } else {
-        const data = await apiPost({ action: 'add', tab: state.tab, question: q, answer: a });
+        const data = await apiPost({ action: 'add', tab: state.tab, question: q, answer: a, test: test });
         state.cards.push(data.card);
         toast('Card added ✓');
       }
@@ -643,7 +855,24 @@
     $('#btn-start').addEventListener('click', startFromHome);
     $('#btn-right').addEventListener('click', () => grade(true));
     $('#btn-wrong').addEventListener('click', () => grade(false));
-    $('#btn-retry-missed').addEventListener('click', () => startSession(shuffle(state.session.missed.slice())));
+    $('#btn-retry-missed').addEventListener('click', () => {
+      const ids = shuffle(state.session.missed.slice());
+      if (state.session.mode === 'test') startTest(ids); else startSession(ids);
+    });
+    $('#btn-next').addEventListener('click', nextQuestion);
+    $('#mode').addEventListener('click', (e) => {
+      const b = e.target.closest('.mode-btn');
+      if (!b) return;
+      state.mode = b.dataset.value;
+      store.set('mode', state.mode);
+      renderHome();
+    });
+    $('#count').addEventListener('click', (e) => {
+      const b = e.target.closest('.choice');
+      if (!b) return;
+      state.testCount = b.dataset.value;
+      $$('#count .choice').forEach((x) => x.classList.toggle('selected', x === b));
+    });
     $('#btn-again').addEventListener('click', startFromHome);
     $('#btn-home').addEventListener('click', () => { show('home'); renderHome(); });
     $('#btn-back').addEventListener('click', () => { show('home'); renderHome(); });
@@ -664,6 +893,17 @@
     document.addEventListener('keydown', (e) => {
       if (!$$('.modal').every((m) => m.hidden)) {
         if (e.key === 'Escape') closeModals();
+        return;
+      }
+      if ($('#view-test').classList.contains('active')) {
+        const n = '1234'.indexOf(e.key) + 1 || 'abcd'.indexOf(e.key.toLowerCase()) + 1;
+        if (n && !state.answered) {
+          const b = $$('#test-stage .option')[n - 1];
+          if (b) choose(b);
+        } else if ((e.key === 'Enter' || e.key === ' ') && state.answered) {
+          e.preventDefault();
+          nextQuestion();
+        } else if (e.key === 'Escape') { show('home'); renderHome(); }
         return;
       }
       if (!$('#view-study').classList.contains('active')) return;

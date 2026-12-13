@@ -243,6 +243,85 @@ textarea { resize: vertical; line-height: 1.4; }
 .grade-btn.right { background: linear-gradient(135deg, var(--good), #42dc96); box-shadow: 0 8px 18px rgba(22, 193, 114, 0.45); }
 .grade-btn.wrong { background: linear-gradient(135deg, var(--bad), #ff7a85); box-shadow: 0 8px 18px rgba(255, 77, 94, 0.45); }
 
+/* ---------- Mode switch ---------- */
+.mode-toggle { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.mode-btn {
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  padding: 12px 8px; border-radius: 18px;
+  background: #f0edff; color: var(--ink); font-weight: 700;
+  border: 3px solid transparent; transition: all 0.2s cubic-bezier(.2, 1.4, .4, 1);
+}
+.mode-btn span { font-size: 1.6rem; }
+.mode-btn.selected {
+  background: linear-gradient(135deg, #6d4aff, #b44dff); color: #fff;
+  transform: scale(1.03); box-shadow: 0 8px 18px rgba(109, 74, 255, 0.35);
+}
+
+/* ---------- Test screen ---------- */
+.qcard {
+  position: relative;
+  background: #fff; border-radius: var(--radius); box-shadow: var(--shadow);
+  padding: 22px; margin-top: 4px; overflow: hidden;
+  animation: cardIn 0.5s cubic-bezier(.2, 1.3, .4, 1) both;
+}
+.qcard::before {
+  content: ""; position: absolute; left: 0; right: 0; top: 0; height: 8px;
+  background: linear-gradient(90deg, #ff9f43, #ff5fa2);
+}
+.qcard.blank::before { background: linear-gradient(90deg, #3aa0ff, #6d4aff); }
+.qcard.shake { animation: shake 0.4s ease; }
+.qcard.leave { animation: exitLeft 0.4s ease-in forwards; }
+.qtype { font-size: 0.75rem; font-weight: 800; letter-spacing: 1.2px; text-transform: uppercase; color: #ff7a2f; }
+.qcard.blank .qtype { color: #3a7bff; }
+.qtext { font-size: 1.3rem; font-weight: 700; line-height: 1.4; margin: 8px 0 4px; white-space: pre-line; }
+.qtext .gap {
+  display: inline-block; min-width: 70px; border-bottom: 3px solid #b9b2e8;
+  color: transparent; transition: all 0.3s;
+}
+.qtext .gap.filled { color: var(--good-dark); border-color: var(--good); padding: 0 4px; animation: popIn 0.4s cubic-bezier(.2, 1.6, .4, 1); }
+.qtext .gap.filled.bad { color: var(--bad-dark); border-color: var(--bad); }
+
+.options { display: grid; gap: 10px; margin-top: 14px; }
+.option {
+  display: flex; align-items: center; gap: 12px; text-align: left;
+  padding: 13px 14px; border-radius: 16px;
+  background: #fff; color: var(--ink); font-size: 1rem; font-weight: 600; line-height: 1.35;
+  box-shadow: 0 6px 16px rgba(40, 10, 90, 0.18);
+  border: 3px solid transparent;
+  animation: fadeUp 0.35s ease both;
+  transition: transform 0.12s, border-color 0.2s, background 0.2s, opacity 0.2s;
+}
+.option:nth-child(2) { animation-delay: 0.06s; }
+.option:nth-child(3) { animation-delay: 0.12s; }
+.option:nth-child(4) { animation-delay: 0.18s; }
+.option:hover:not(:disabled) { transform: translateY(-2px); border-color: #d9d2ff; }
+.option:active:not(:disabled) { transform: scale(0.98); }
+.option .letter {
+  flex: none; width: 32px; height: 32px; border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  background: #f0edff; color: var(--accent); font-weight: 800;
+}
+.option:disabled { cursor: default; }
+.option.dim { opacity: 0.45; }
+.option.correct { background: #e8fbf2; border-color: var(--good); animation: popIn 0.35s cubic-bezier(.2, 1.6, .4, 1); }
+.option.correct .letter { background: var(--good); color: #fff; }
+.option.wrong { background: #fff0f1; border-color: var(--bad); }
+.option.wrong .letter { background: var(--bad); color: #fff; }
+.feedback { margin-top: 12px; font-weight: 700; color: #fff; text-align: center; min-height: 1.4em; }
+
+.review { text-align: left; margin-top: 16px; }
+.review h3 { font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.8px; color: var(--muted); margin: 0 0 8px; }
+.review-item { background: #fff6f7; border-left: 5px solid var(--bad); border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; }
+.review-item .rq { font-weight: 700; }
+.review-item .ra { color: var(--good-dark); font-weight: 600; margin-top: 4px; }
+.review-item .ry { color: var(--bad-dark); font-size: 0.88rem; margin-top: 2px; }
+
+/* Test fields in the card editor */
+.test-fields { margin-top: 16px; border: 2px solid #e6e1ff; border-radius: 14px; padding: 10px 14px; }
+.test-fields summary { cursor: pointer; font-weight: 700; }
+.test-fields summary .hint { display: inline; margin-left: 6px; }
+.stacked { margin-top: 8px; }
+
 /* ---------- Done screen ---------- */
 .done-emoji { font-size: 4.5rem; animation: popIn 0.6s cubic-bezier(.2, 1.6, .4, 1) both; }
 #done-title { margin: 6px 0; }

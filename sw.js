@@ -1,6 +1,6 @@
 // Lets the app open without internet, and makes it installable on a phone.
 // Always tries the network first (so you get updates), and falls back to the saved copy when offline.
-const CACHE = 'flashcards-v1';
+const CACHE = 'flashcards-v2';
 const FILES = ['./', 'index.html', 'style.css', 'app.js', 'config.js', 'manifest.webmanifest', 'icon.svg'];
 
 self.addEventListener('install', (e) => {

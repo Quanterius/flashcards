@@ -25,7 +25,7 @@ There are three pieces:
 ```
 
 - **Reading** cards needs nothing.
-- **Changing** anything (progress, adding/editing/deleting cards) needs the **passcode**, which is set at the top of the Apps Script code. It is *not* stored on GitHub. Each device asks for it once (⚙ Settings) and remembers it.
+- **Changing** anything (progress, adding/editing/deleting cards, test results) needs the **passcode**. It is stored in the Apps Script's **Script Properties** (Apps Script editor → ⚙ Project Settings → Script Properties → `PASSCODE`), *not* in the code and *not* on GitHub. Each device asks for it once (⚙ Settings) and remembers it.
 - The app keeps a copy of the cards on each device, so it still opens offline. Progress made offline is saved on the device and sent to the sheet when you're back online (the yellow number on ⚙ shows how many are waiting).
 
 ---
@@ -38,11 +38,19 @@ Each tab = one subject. The tab's name is the subject name in the app.
 |---|---|---|---|---|---|
 | *you type* | *you type* | *app fills in* | *app fills in* | *app fills in* | *app fills in* |
 
+Test mode columns (optional, one test question per card):
+
+| G: Test Type | H: Test Question | I: Test Answer | J: Wrong 1 | K: Wrong 2 | L: Wrong 3 |
+|---|---|---|---|---|---|
+| `choice` or `blank` | The test question. For `blank`, put `____` where the blank goes. Empty = use column A. | The correct option | A wrong option | A wrong option | A wrong option |
+
 - Row 1 is the header row.
 - Answers can be long and can have line breaks (in a cell, press **Ctrl+Enter** for a new line).
 - **Don't edit or delete column C (ID).** It's how the app keeps track of each card. Blank IDs are filled in automatically.
 - To reset progress for a card, clear its Correct / Missed / Last Studied cells.
-- A card is **mastered** when Correct − Missed ≥ 3 (change `masteryLead` in `config.js`).
+- A card is **mastered** when Correct − Missed ≥ 3 (change `masteryLead` in `config.js`). Test answers count toward this too.
+- A card with an empty Test Answer (column I) is left out of tests.
+- The **Test Results** tab is created automatically the first time a test is finished. It logs the date, subject, score and which questions were missed. It doesn't appear as a subject in the app, and neither does any tab whose name starts with `_`.
 
 ---
 
@@ -61,11 +69,17 @@ Each tab = one subject. The tab's name is the subject name in the app.
 ### Turn homework into cards with Claude
 Give Claude the file (PDF or Word) and ask it to convert it into a two-column `Question,Answer` CSV, check the answers for mistakes, and skip anything that needs tables or images. Then import the CSV into the sheet (File → Import → Upload → "Append to current sheet" or "Insert new sheet(s)"). When appending, delete any extra `Question | Answer` header row that lands in the middle.
 
+### Add test questions
+- In the app: **✎** → tap a card → open **📝 Test question** → choose the type, then fill in the question, the correct option and 3 wrong options.
+- Or type them into columns G–L of the sheet.
+- Tip: make the wrong options believable and about the same length as the right one, so the answer can't be guessed from its length. The app shuffles the 4 options every time.
+- For a whole new set: ask Claude to write a CSV like [`data/bio-tests.csv`](data/bio-tests.csv) (columns ID, Test Type, Test Question, Test Answer, Wrong 1–3, matched to the card IDs). Put it in this repository, point `TESTS_URL` in the Apps Script at it, and run **importTests** from the Apps Script editor. It only fills cards that don't already have a test question.
+
 ### Change the app's name
 Edit `name` in [`config.js`](config.js), and `name` / `short_name` in [`manifest.webmanifest`](manifest.webmanifest). Then publish (see below).
 
 ### Forgot or want to change the passcode
-Open the sheet → Extensions → Apps Script → change the `PASSCODE` line → Save → **redeploy** (see next section). Then enter the new passcode in ⚙ on each device.
+Open the sheet → Extensions → Apps Script → **⚙ Project Settings** (left side) → **Script Properties** → edit `PASSCODE` → **Save script properties**. You don't need to redeploy. Then enter the new passcode in ⚙ on each device.
 
 ---
 
@@ -89,7 +103,7 @@ After editing the script, saving is **not enough**: you must publish a new versi
 
 (Using *Deploy → New deployment* instead creates a **new** web address, and then `apiUrl` in `config.js` would have to be updated.)
 
-Also copy the updated code into [`apps-script/Code.gs`](apps-script/Code.gs) here so this repository stays the backup. **Replace the real passcode with `change-me` before saving it to GitHub.** The repository is public.
+Also copy the updated code into [`apps-script/Code.gs`](apps-script/Code.gs) here so this repository stays the backup. The passcode is kept in Script Properties, not in the code, so the code is safe to put on GitHub. **Never put a passcode or API key in this public repository.**
 
 ---
 
@@ -97,22 +111,24 @@ Also copy the updated code into [`apps-script/Code.gs`](apps-script/Code.gs) her
 
 | File | What it is |
 |---|---|
-| `index.html` | The page layout: home, study, results and card-editing screens, plus the dialogs |
+| `index.html` | The page layout: home, study, test, results and card-editing screens, plus the dialogs |
 | `style.css` | Colors, layout and all the animations (card flip, swipe, pop-in, ✕, etc.) |
 | `app.js` | Everything the app does: loading cards, studying, confetti, swiping, saving progress, editing |
 | `config.js` | Settings: app name, Apps Script web address (`apiUrl`), mastery rule |
 | `sw.js` | "Service worker": lets the app open offline |
 | `manifest.webmanifest`, `icon.svg` | Let the app be added to a phone's home screen, with its icon |
 | `apps-script/Code.gs` | Backup copy of the messenger code that lives in the Google Sheet |
+| `data/bio-tests.csv` | The multiple-choice test questions written for the Biology cards (loaded into the sheet with `importTests`) |
 
 ### Messenger API (for developers)
 - `GET ?` → `{ok, tabs: [...]}`
-- `GET ?action=cards&tab=NAME` → `{ok, cards: [{id, question, answer, correct, missed, lastStudied}]}`
+- `GET ?action=cards&tab=NAME` → `{ok, cards: [{id, question, answer, correct, missed, lastStudied, test}]}`, where `test` is `null` or `{type: "choice" | "blank", question, answer, wrong: [3 options]}`
 - `POST` (body is JSON sent as text/plain, always includes `passcode`):
   - `{action: "check"}`
   - `{action: "result", tab, id, correct: true|false}`
-  - `{action: "add", tab, question, answer}`
-  - `{action: "update", tab, id, question, answer}`
+  - `{action: "add", tab, question, answer, test}`
+  - `{action: "update", tab, id, question, answer, test}` (`test` is optional; `null` clears it)
+  - `{action: "testResult", tab, score, total, missed: [question text]}` adds a row to the Test Results tab
   - `{action: "delete", tab, id}`
 
 ---
@@ -120,9 +136,7 @@ Also copy the updated code into [`apps-script/Code.gs`](apps-script/Code.gs) her
 ## Ideas for later
 - Pick a name
 - Spaced repetition (show cards you know less often)
-- Multiple choice (wrong options taken from other cards' answers)
-- Fill in the blank (hide key words in the answer)
-- Difficulty levels: a card is only "mastered" once it's passed at a harder level (flip → multiple choice → fill in the blank → type/speak)
+- Difficulty levels: a card is only "mastered" once it's passed at a harder level (flip → test → type/speak)
 - Reverse cards (show the answer, ask for the term)
 - Timed rounds
 - Reworded questions (AI writes a new version of each question so answers can't just be memorized)

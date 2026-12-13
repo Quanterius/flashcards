@@ -34,13 +34,31 @@
       </div>
 
       <div class="panel">
+        <span class="field-label">Mode</span>
+        <div class="mode-toggle" id="mode">
+          <button class="mode-btn selected" data-value="study"><span>📇</span>Flash cards</button>
+          <button class="mode-btn" data-value="test"><span>📝</span>Test</button>
+        </div>
+        <p class="hint" id="mode-hint"></p>
+
         <span class="field-label">Which cards?</span>
         <div class="choices" id="filter"></div>
 
-        <span class="field-label">Order</span>
-        <div class="choices" id="order">
-          <button class="choice selected" data-value="shuffle">🔀 Shuffle</button>
-          <button class="choice" data-value="inorder">➡️ In order</button>
+        <div id="order-box">
+          <span class="field-label">Order</span>
+          <div class="choices" id="order">
+            <button class="choice selected" data-value="shuffle">🔀 Shuffle</button>
+            <button class="choice" data-value="inorder">➡️ In order</button>
+          </div>
+        </div>
+
+        <div id="count-box" hidden>
+          <span class="field-label">How many questions?</span>
+          <div class="choices" id="count">
+            <button class="choice selected" data-value="10">10</button>
+            <button class="choice" data-value="20">20</button>
+            <button class="choice" data-value="all">All</button>
+          </div>
         </div>
 
         <button class="big-btn" id="btn-start">Start studying</button>
@@ -66,12 +84,24 @@
       <p class="hint center" id="study-hint">Tap the card to see the answer</p>
     </section>
 
+    <!-- TEST -->
+    <section class="view" id="view-test">
+      <div class="progress"><div class="progress-fill" id="test-progress-fill"></div></div>
+      <div class="study-meta">
+        <span id="test-counter">1 / 10</span>
+        <span class="score"><span class="good" id="test-right">✓ 0</span> <span class="bad" id="test-wrong">✗ 0</span></span>
+      </div>
+      <div id="test-stage"></div>
+      <button class="big-btn" id="btn-next" hidden>Next →</button>
+    </section>
+
     <!-- DONE -->
     <section class="view" id="view-done">
       <div class="panel center">
         <div class="done-emoji" id="done-emoji">🎉</div>
         <h2 id="done-title">Nice work!</h2>
         <div class="done-score" id="done-score"></div>
+        <div class="review" id="done-review" hidden></div>
         <button class="big-btn" id="btn-retry-missed">Practice the ones I missed</button>
         <button class="big-btn secondary" id="btn-again">Study again</button>
         <button class="big-btn secondary" id="btn-home">Back to home</button>
@@ -97,6 +127,25 @@
       <textarea id="edit-q" rows="3"></textarea>
       <label class="field-label" for="edit-a">Answer</label>
       <textarea id="edit-a" rows="7"></textarea>
+
+      <details class="test-fields" id="edit-test">
+        <summary>📝 Test question <span class="hint" id="edit-test-status"></span></summary>
+        <label class="field-label" for="edit-ttype">Type</label>
+        <select id="edit-ttype">
+          <option value="choice">Multiple choice</option>
+          <option value="blank">Fill in the blank (use ____ for the blank)</option>
+        </select>
+        <label class="field-label" for="edit-tq">Test question</label>
+        <textarea id="edit-tq" rows="2" placeholder="Leave empty to use the card's question"></textarea>
+        <label class="field-label" for="edit-tanswer">✓ Correct option</label>
+        <input id="edit-tanswer">
+        <label class="field-label" for="edit-tw1">✗ Wrong options</label>
+        <input id="edit-tw1" placeholder="Wrong option 1">
+        <input id="edit-tw2" placeholder="Wrong option 2" class="stacked">
+        <input id="edit-tw3" placeholder="Wrong option 3" class="stacked">
+        <p class="hint">Leave the correct option empty if this card shouldn't be in tests.</p>
+      </details>
+
       <div class="modal-actions">
         <button class="small-btn danger" id="btn-delete">Delete</button>
         <span class="spacer"></span>
