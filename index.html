@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#6d4aff">
+  <title>Flash Cards</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <button class="icon-btn" id="btn-back" aria-label="Back" hidden>←</button>
+    <h1 id="app-name">Flash Cards</h1>
+    <div class="top-actions">
+      <button class="icon-btn" id="btn-reload" aria-label="Load latest cards" title="Load latest cards">⟳</button>
+      <button class="icon-btn" id="btn-manage" aria-label="Edit cards" title="Edit cards">✎</button>
+      <button class="icon-btn" id="btn-settings" aria-label="Settings" title="Settings">⚙<span class="badge" id="sync-badge" hidden></span></button>
+    </div>
+  </header>
+
+  <main>
+    <!-- HOME -->
+    <section class="view active" id="view-home">
+      <div class="panel">
+        <label class="field-label" for="subject">Subject</label>
+        <select id="subject"></select>
+
+        <div class="stats" id="stats"></div>
+        <p class="hint" id="mastery-hint"></p>
+      </div>
+
+      <div class="panel">
+        <span class="field-label">Which cards?</span>
+        <div class="choices" id="filter"></div>
+
+        <span class="field-label">Order</span>
+        <div class="choices" id="order">
+          <button class="choice selected" data-value="shuffle">🔀 Shuffle</button>
+          <button class="choice" data-value="inorder">➡️ In order</button>
+        </div>
+
+        <button class="big-btn" id="btn-start">Start studying</button>
+      </div>
+
+      <div class="banner" id="passcode-banner" hidden>
+        🔒 Enter your passcode in <b>⚙ Settings</b> so your progress saves to your sheet.
+      </div>
+    </section>
+
+    <!-- STUDY -->
+    <section class="view" id="view-study">
+      <div class="progress"><div class="progress-fill" id="progress-fill"></div></div>
+      <div class="study-meta">
+        <span id="counter">1 / 10</span>
+        <span class="score"><span class="good" id="score-right">✓ 0</span> <span class="bad" id="score-wrong">✗ 0</span></span>
+      </div>
+      <div class="stage" id="stage"></div>
+      <div class="grade" id="grade">
+        <button class="grade-btn wrong" id="btn-wrong">✗ Missed it</button>
+        <button class="grade-btn right" id="btn-right">✓ Got it</button>
+      </div>
+      <p class="hint center" id="study-hint">Tap the card to see the answer</p>
+    </section>
+
+    <!-- DONE -->
+    <section class="view" id="view-done">
+      <div class="panel center">
+        <div class="done-emoji" id="done-emoji">🎉</div>
+        <h2 id="done-title">Nice work!</h2>
+        <div class="done-score" id="done-score"></div>
+        <button class="big-btn" id="btn-retry-missed">Practice the ones I missed</button>
+        <button class="big-btn secondary" id="btn-again">Study again</button>
+        <button class="big-btn secondary" id="btn-home">Back to home</button>
+      </div>
+    </section>
+
+    <!-- MANAGE -->
+    <section class="view" id="view-manage">
+      <div class="manage-bar">
+        <input type="search" id="search" placeholder="Search cards…">
+        <button class="small-btn" id="btn-add">+ Add card</button>
+      </div>
+      <p class="hint" id="manage-count"></p>
+      <ul class="card-list" id="card-list"></ul>
+    </section>
+  </main>
+
+  <!-- Edit card dialog -->
+  <div class="modal" id="modal-edit" hidden>
+    <div class="modal-box">
+      <h2 id="edit-title">Edit card</h2>
+      <label class="field-label" for="edit-q">Question</label>
+      <textarea id="edit-q" rows="3"></textarea>
+      <label class="field-label" for="edit-a">Answer</label>
+      <textarea id="edit-a" rows="7"></textarea>
+      <div class="modal-actions">
+        <button class="small-btn danger" id="btn-delete">Delete</button>
+        <span class="spacer"></span>
+        <button class="small-btn secondary" data-close>Cancel</button>
+        <button class="small-btn" id="btn-save">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings dialog -->
+  <div class="modal" id="modal-settings" hidden>
+    <div class="modal-box">
+      <h2>Settings</h2>
+      <label class="field-label" for="passcode">Passcode</label>
+      <input type="password" id="passcode" autocomplete="off" placeholder="The passcode from your Apps Script">
+      <p class="hint">Needed to save progress and edit cards. It's only stored on this device.</p>
+      <p class="hint" id="sync-status"></p>
+      <div class="modal-actions">
+        <span class="spacer"></span>
+        <button class="small-btn secondary" data-close>Close</button>
+        <button class="small-btn" id="btn-save-passcode">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="bigx" id="bigx">✕</div>
+  <canvas id="confetti"></canvas>
+  <div class="toast" id="toast"></div>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
