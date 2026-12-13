@@ -22,13 +22,14 @@ A flash card study app that reads its cards from a Google Sheet and saves your p
 - **Test Results** tab: the test log (created by the app).
 
 **The Apps Script messenger**
-- **Version 2** is deployed (code backed up in [`apps-script/Code.gs`](apps-script/Code.gs)). Web address: `apiUrl` in [`config.js`](config.js).
+- **Version 3** is the current code (backed up in [`apps-script/Code.gs`](apps-script/Code.gs)). Web address: `apiUrl` in [`config.js`](config.js). Version 3 keeps the **Test Results** tab and `_` tabs private (before, anyone with the web address could read them), and stops two devices loading at the same moment from giving a new card two IDs.
 - The passcode is in Script Properties (`PASSCODE`), not in the code.
-- After any code change: Deploy → **Manage deployments** → ✏️ → **New version** (never *New deployment*, which changes the web address).
+- After any code change, follow the steps in **Changing the messenger** (under Making updates) (never *New deployment*, which changes the web address).
 
 **Known quirks**
 - One card (#3, "Why did the recessive trait disappear…") has the ID `3917396`, because Google Sheets dropped its leading zero. It works fine. IDs created from now on start with a letter, so this can't happen again.
 - The old Homework #6 tab name `mendelian-genetics` may still be remembered on devices that used the app early on. The app switches to the first real tab automatically.
+- If the sheet refuses a saved result (for example, its tab was renamed or its card deleted), the app now skips that one result and shows a red message, so it can't block the rest of the progress from saving. "Google is busy" errors and being offline are still retried later.
 
 **Next up (see [Ideas for later](#ideas-for-later))**
 - The planned **typed or spoken answers, graded by AI against key points**. Its full design and cost estimate are below.
@@ -125,15 +126,35 @@ Claude can make the change, test it, and push it. GitHub Pages republishes autom
 By hand: edit a file on github.com (open the file → ✏️ pencil icon → **Commit changes**). The site updates within a minute or two.
 
 ### Changing the messenger (Apps Script) ⚠️ important
-After editing the script, saving is **not enough**: you must publish a new version **without changing the web address**:
+When Claude changes the messenger, it updates [`apps-script/Code.gs`](apps-script/Code.gs) in this repository. The live copy in your Google Sheet doesn't change until you paste it in and publish it. No coding needed, just copy and paste.
 
-1. In the Apps Script editor: **Deploy → Manage deployments**.
-2. Click the **✏️ pencil** on the existing deployment.
-3. Under **Version**, choose **New version**. Click **Deploy**.
+**A. Copy the new code from GitHub**
+1. Open https://github.com/Quanterius/flashcards/blob/main/apps-script/Code.gs
+2. Above the code, on the right, click the **Copy raw file** button (two overlapping squares). The whole file is now copied.
 
-(Using *Deploy → New deployment* instead creates a **new** web address, and then `apiUrl` in `config.js` would have to be updated.)
+**B. Paste it into the Apps Script**
+1. Open the **Flash Cards** sheet in Google Drive.
+2. In the menu, click **Extensions → Apps Script**. The script editor opens in a new tab.
+3. On the left, under **Files**, click **Code.gs**.
+4. Click anywhere inside the code, press **Ctrl+A** (Mac: **⌘A**) to select all of it, then press **Delete**.
+5. Press **Ctrl+V** (Mac: **⌘V**) to paste the new code.
+6. Click the **💾 Save** icon above the code (or press **Ctrl+S**). The first lines should now say the new version number, e.g. `version 3`.
 
-Also copy the updated code into [`apps-script/Code.gs`](apps-script/Code.gs) here so this repository stays the backup. The passcode is kept in Script Properties, not in the code, so the code is safe to put on GitHub. **Never put a passcode or API key in this public repository.**
+**C. Publish it (saving is not enough!)**
+1. At the top right, click the blue **Deploy** button → **Manage deployments**.
+2. Your existing deployment is shown. Click the **✏️ pencil** (Edit) at the top right of that box.
+3. Click the **Version** drop-down and choose **New version**.
+4. Click **Deploy**. If Google asks you to authorize, click **Authorize access**, choose your account, then **Allow**.
+5. Click **Done**.
+
+⚠️ Never use *Deploy → **New deployment***. It creates a **new** web address, and the app would stop talking to the sheet until `apiUrl` in `config.js` is updated.
+
+**D. Check it works**
+- Open the app and tap **⟳**. The cards should load as usual.
+
+If anything looks wrong, you can go back: Deploy → Manage deployments → ✏️ → Version → pick the previous version number → Deploy.
+
+The code in this repository is the backup. The passcode is kept in Script Properties, not in the code, so the code is safe to put on GitHub. **Never put a passcode or API key in this public repository.**
 
 ---
 

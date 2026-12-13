@@ -87,9 +87,11 @@
             toast('Wrong passcode. Progress is kept on this device until you fix it in ⚙', true);
             break;
           }
-          if (!(e.fromServer && /not found|unknown action/i.test(e.message))) break; // offline etc. Try again later.
-          // "not found" means the card was deleted; "unknown action" means the Apps Script
-          // is an older version. Either way, drop this item and carry on.
+          if (!e.fromServer || isTemporary(e.message)) break; // offline or Google busy. Try again later.
+          // The sheet answered but refused this item (e.g. the card or tab was deleted or renamed,
+          // or the Apps Script is an older version). Retrying would never work and would block
+          // everything behind it, so drop this one item and carry on.
+          toast('One saved result was skipped: ' + e.message, true);
         }
         const q = store.get('queue', []);
         q.shift();
@@ -97,6 +99,11 @@
       }
     })().catch(() => {}).finally(() => { flushing = null; updateSyncBadge(); });
     return flushing;
+  }
+
+  // Errors from Google that mean "busy, try again later" rather than "this can never work".
+  function isTemporary(msg) {
+    return /lock|timed? ?out|too many times|try again|unavailable|server error|maximum execution/i.test(msg);
   }
 
   // Re-apply results that haven't reached the sheet yet, so the numbers stay right.
@@ -304,7 +311,9 @@
       qtext.textContent = t.question;
     }
 
-    const options = shuffle([t.answer].concat(t.wrong));
+    // Leave out any wrong option typed the same as the answer (or as another wrong option).
+    const options = shuffle([t.answer].concat(t.wrong)
+      .filter((o, n, all) => all.findIndex((x) => x.trim().toLowerCase() === o.trim().toLowerCase()) === n));
     const list = document.createElement('div');
     list.className = 'options';
     options.forEach((text, n) => {

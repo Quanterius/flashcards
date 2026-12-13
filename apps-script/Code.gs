@@ -1,5 +1,5 @@
 /**
- * Flash Cards "messenger" (Google Apps Script), version 2
+ * Flash Cards "messenger" (Google Apps Script), version 3
  * ------------------------------------------------
  * This code lives inside your Google Sheet. The flash card app talks to it:
  *   - Reading (list subjects, load cards) works for anyone with the link.
@@ -33,7 +33,16 @@ const TESTS_URL = 'https://raw.githubusercontent.com/Quanterius/flashcards/main/
 function doGet(e) {
   try {
     const p = (e && e.parameter) || {};
-    if (p.action === 'cards') return json({ ok: true, cards: getCards(p.tab) });
+    if (p.action === 'cards') {
+      // Loading cards can fill in missing IDs, so take the same lock that changes use.
+      const lock = LockService.getScriptLock();
+      lock.waitLock(10000);
+      try {
+        return json({ ok: true, cards: getCards(p.tab) });
+      } finally {
+        lock.releaseLock();
+      }
+    }
     return json({ ok: true, tabs: getTabs() });
   } catch (err) {
     return json({ ok: false, error: String(err.message || err) });
@@ -54,7 +63,7 @@ function doPost(e) {
     lock.waitLock(10000);
     try {
       switch (body.action) {
-        case 'check':      return json({ ok: true, version: 2 });
+        case 'check':      return json({ ok: true, version: 3 });
         case 'result':     return json({ ok: true, card: recordResult(body.tab, body.id, body.correct) });
         case 'add':        return json({ ok: true, card: addCard(body.tab, body) });
         case 'update':     return json({ ok: true, card: updateCard(body.tab, body.id, body) });
@@ -78,9 +87,12 @@ function getTabs() {
     .filter(function (n) { return n !== RESULTS_TAB && n.charAt(0) !== '_'; });
 }
 
+// Only subject tabs can be read or changed through the app. The Test Results tab and
+// tabs starting with _ stay private, even to someone who knows the web address.
 function getSheet(tab) {
-  const sheet = tab ? SpreadsheetApp.getActive().getSheetByName(tab)
-                    : SpreadsheetApp.getActive().getSheetByName(getTabs()[0]);
+  const tabs = getTabs();
+  const name = tab || tabs[0];
+  const sheet = tabs.indexOf(name) !== -1 ? SpreadsheetApp.getActive().getSheetByName(name) : null;
   if (!sheet) throw new Error('No tab named "' + tab + '"');
   return sheet;
 }
