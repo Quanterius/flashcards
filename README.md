@@ -20,7 +20,7 @@ A flash card study app that reads its cards from a Google Sheet and saves your p
 - Two subject tabs:
   - **Bio Part B**: 81 Biology cards from Homework #6 (Mendelian genetics), Homework #7 (central dogma) and the Test 3 study guide.
   - **Adam Spanish**: about 100 Spanish vocabulary cards (A1 `English`, B1 `Spanish`). No test questions yet.
-- All 81 cards have test questions in columns G–L (41 fill-in-the-blank, 40 multiple choice), loaded with `importTests` from [`data/bio-tests.csv`](data/bio-tests.csv).
+- All 81 Bio cards have test questions in columns G–L (41 fill-in-the-blank, 40 multiple choice), loaded with `importTests` from [`data/bio-tests.csv`](data/bio-tests.csv).
 - **Test Results** tab: the test log (created by the app).
 
 **The Apps Script messenger**
