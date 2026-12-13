@@ -11,18 +11,20 @@ A flash card study app that reads its cards from a Google Sheet and saves your p
 ## Project status (last updated December 2026)
 
 **What's live and working**
-- **Flash card mode:** flip cards (tap, swipe or keyboard), mark Got it / Missed it, confetti or ✕, results screen with "practice the ones I missed", progress saved to the sheet.
+- **Flash card mode:** flip cards (tap, swipe or keyboard), mark Got it / Missed it, confetti or ✕, results screen with "practice the ones I missed", progress saved to the sheet. **Start with** either side (e.g. English or Spanish), remembered per subject.
 - **Test mode:** 4-option multiple choice and fill-in-the-blank questions (10 / 20 / all), instant feedback, review of missed questions, retake missed. Every finished test is logged to the sheet's **Test Results** tab.
 - **Card editor (✎):** search, add, edit and delete cards and their test questions. Changes save straight to the sheet.
 - Works offline (it queues progress and sends it later) and can be added to a phone's home screen.
 
 **The Google Sheet ("Flash Cards" in the owner's Google Drive)**
-- One subject tab: **Bio Part B**, with 81 Biology cards from Homework #6 (Mendelian genetics), Homework #7 (central dogma) and the Test 3 study guide.
+- Two subject tabs:
+  - **Bio Part B**: 81 Biology cards from Homework #6 (Mendelian genetics), Homework #7 (central dogma) and the Test 3 study guide.
+  - **Adam Spanish**: about 100 Spanish vocabulary cards (A1 `English`, B1 `Spanish`). No test questions yet.
 - All 81 cards have test questions in columns G–L (41 fill-in-the-blank, 40 multiple choice), loaded with `importTests` from [`data/bio-tests.csv`](data/bio-tests.csv).
 - **Test Results** tab: the test log (created by the app).
 
 **The Apps Script messenger**
-- **Version 3** is the current code (backed up in [`apps-script/Code.gs`](apps-script/Code.gs)). Web address: `apiUrl` in [`config.js`](config.js). Version 3 keeps the **Test Results** tab and `_` tabs private (before, anyone with the web address could read them), and stops two devices loading at the same moment from giving a new card two IDs.
+- **Version 4** is the current code (backed up in [`apps-script/Code.gs`](apps-script/Code.gs)). Web address: `apiUrl` in [`config.js`](config.js). Version 4 sends the column titles in A1 and B1 so the app can label the cards. Version 3 keeps the **Test Results** tab and `_` tabs private (before, anyone with the web address could read them), and stops two devices loading at the same moment from giving a new card two IDs.
 - The passcode is in Script Properties (`PASSCODE`), not in the code.
 - After any code change, follow the steps in **Changing the messenger** (under Making updates) (never *New deployment*, which changes the web address).
 
@@ -75,7 +77,7 @@ Test mode columns (optional, one test question per card):
 |---|---|---|---|---|---|
 | `choice` or `blank` | The test question. For `blank`, put `____` where the blank goes. Empty = use column A. | The correct option | A wrong option | A wrong option | A wrong option |
 
-- Row 1 is the header row.
+- Row 1 is the header row. **The titles in A1 and B1 name the two sides of the cards** (e.g. `English` and `Spanish`): the app shows them on the cards, in the card editor and in the **Start with** choice. Leave them as `Question` and `Answer` for ordinary question cards.
 - Answers can be long and can have line breaks (in a cell, press **Ctrl+Enter** for a new line).
 - **Don't edit or delete column C (ID).** It's how the app keeps track of each card. Blank IDs are filled in automatically.
 - To reset progress for a card, clear its Correct / Missed / Last Studied cells.
@@ -89,7 +91,7 @@ Test mode columns (optional, one test question per card):
 
 ### Add a new subject
 1. In the sheet, add a new tab (the **+** at bottom-left) and name it, e.g. `Chemistry`.
-2. Type `Question` in A1 and `Answer` in B1, then add cards below.
+2. Type `Question` in A1 and `Answer` in B1 (or the names of the two sides, like `English` and `Spanish`), then add cards below.
    *Or import a CSV file: File → Import → Upload → "Insert new sheet(s)".*
 3. In the app, tap **⟳**. The new subject appears in the Subject list.
 
@@ -173,7 +175,7 @@ The code in this repository is the backup. The passcode is kept in Script Proper
 
 ### Messenger API (for developers)
 - `GET ?` → `{ok, tabs: [...]}`
-- `GET ?action=cards&tab=NAME` → `{ok, cards: [{id, question, answer, correct, missed, lastStudied, test}]}`, where `test` is `null` or `{type: "choice" | "blank", question, answer, wrong: [3 options]}`
+- `GET ?action=cards&tab=NAME` → `{ok, cards: [{id, question, answer, correct, missed, lastStudied, test}], labels: {front, back}}` (`labels` are the A1 and B1 titles; since version 4), where `test` is `null` or `{type: "choice" | "blank", question, answer, wrong: [3 options]}`
 - `POST` (body is JSON sent as text/plain, always includes `passcode`):
   - `{action: "check"}`
   - `{action: "result", tab, id, correct: true|false}`
@@ -188,7 +190,9 @@ The code in this repository is the backup. The passcode is kept in Script Proper
 - Pick a name
 - Spaced repetition (show cards you know less often)
 - Difficulty levels: a card is only "mastered" once it's passed at a harder level (flip → test → type/speak)
-- Reverse cards (show the answer, ask for the term)
+- ~~Reverse cards~~ (done: **Start with** on the home screen)
+- 🔊 Read the word aloud (next up, for Spanish)
+- Test mode for vocabulary: pick the 3 wrong options automatically from the other cards
 - Timed rounds
 - Reworded questions (AI writes a new version of each question so answers can't just be memorized)
 - Follow-up "why?" questions (AI asks a follow-up after a correct answer)

@@ -25,10 +25,14 @@
     set(key, value) { localStorage.setItem('fc.' + key, JSON.stringify(value)); }
   };
 
+  const DEFAULT_LABELS = { front: 'Question', back: 'Answer' };
+
   const state = {
     tabs: store.get('tabs', []),
     tab: store.get('tab', null),
     cards: [],
+    labels: DEFAULT_LABELS,   // names of the two sides, from the sheet's A1 and B1 (e.g. English / Spanish)
+    start: 'front',           // which side to show first: 'front' (column A) or 'back' (column B)
     filter: 'all',
     order: 'shuffle',
     mode: store.get('mode', 'study'),   // 'study' (flash cards) or 'test' (multiple choice)
@@ -136,6 +140,7 @@
       store.set('tabs', state.tabs);
       if (state.tabs.indexOf(state.tab) === -1) state.tab = state.tabs[0];
       store.set('tab', state.tab);
+      state.start = store.get('start.' + state.tab, 'front');
       await loadCards();
       if (announce) toast('Cards are up to date ✓');
     } catch (e) {
@@ -150,12 +155,16 @@
   async function loadCards() {
     const data = await apiGet({ action: 'cards', tab: state.tab });
     state.cards = data.cards;
+    state.labels = data.labels || DEFAULT_LABELS; // older Apps Script versions don't send labels
     store.set('cards.' + state.tab, state.cards);
+    store.set('labels.' + state.tab, state.labels);
     applyPending();
   }
 
   function useCachedCards() {
     state.cards = store.get('cards.' + state.tab, []);
+    state.labels = store.get('labels.' + state.tab, DEFAULT_LABELS);
+    state.start = store.get('start.' + state.tab, 'front'); // remembered per subject
   }
 
   /* ---------- Helpers ---------- */
@@ -221,7 +230,17 @@
     const pool = modeCards();
     $$('#mode .mode-btn').forEach((b) => b.classList.toggle('selected', b.dataset.value === state.mode));
     $('#order-box').hidden = testMode;
+    $('#start-box').hidden = testMode;
     $('#count-box').hidden = !testMode;
+    const startBox = $('#start');
+    startBox.innerHTML = '';
+    ['front', 'back'].forEach((side) => {
+      const b = document.createElement('button');
+      b.className = 'choice' + (state.start === side ? ' selected' : '');
+      b.dataset.value = side;
+      b.textContent = state.labels[side];
+      startBox.appendChild(b);
+    });
     $('#btn-start').textContent = testMode ? 'Start test' : 'Start studying';
     $('#mode-hint').textContent = testMode
       ? (pool.length
@@ -257,7 +276,7 @@
   /* ---------- Studying ---------- */
   function startSession(ids) {
     if (!ids.length) return;
-    state.session = { ids: ids, i: 0, right: 0, wrong: 0, missed: [] };
+    state.session = { ids: ids, i: 0, right: 0, wrong: 0, missed: [], start: state.start };
     show('study');
     showCard();
   }
@@ -424,11 +443,15 @@
     el.innerHTML =
       '<div class="stamp yes">GOT IT ✓</div><div class="stamp no">✗ MISSED</div>' +
       '<div class="card-inner">' +
-        '<div class="face front"><div class="label">Question</div><div class="text"><span></span></div><div class="tap">Tap to flip</div></div>' +
-        '<div class="face back"><div class="label">Answer</div><div class="text"><span></span></div></div>' +
+        '<div class="face front"><div class="label"></div><div class="text"><span></span></div><div class="tap">Tap to flip</div></div>' +
+        '<div class="face back"><div class="label"></div><div class="text"><span></span></div></div>' +
       '</div>';
-    el.querySelector('.front .text span').textContent = c.question;
-    el.querySelector('.back .text span').textContent = c.answer;
+    // "Start with" the second column swaps which side is shown first.
+    const rev = s.start === 'back';
+    el.querySelector('.front .label').textContent = state.labels[rev ? 'back' : 'front'];
+    el.querySelector('.front .text span').textContent = rev ? c.answer : c.question;
+    el.querySelector('.back .label').textContent = state.labels[rev ? 'front' : 'back'];
+    el.querySelector('.back .text span').textContent = rev ? c.question : c.answer;
     el.addEventListener('animationend', (e) => {
       if (e.animationName === 'cardIn') el.classList.remove('enter');
     });
@@ -722,6 +745,8 @@
     if (needPasscode()) return;
     state.editing = card || null;
     $('#edit-title').textContent = card ? 'Edit card' : 'New card';
+    $('#edit-q-label').textContent = state.labels.front;
+    $('#edit-a-label').textContent = state.labels.back;
     $('#edit-q').value = card ? card.question : '';
     $('#edit-a').value = card ? card.answer : '';
     const t = (card && card.test) || null;
@@ -853,6 +878,13 @@
       if (!b || b.disabled) return;
       state.filter = b.dataset.value;
       $$('#filter .choice').forEach((x) => x.classList.toggle('selected', x === b));
+    });
+    $('#start').addEventListener('click', (e) => {
+      const b = e.target.closest('.choice');
+      if (!b) return;
+      state.start = b.dataset.value;
+      store.set('start.' + state.tab, state.start);
+      $$('#start .choice').forEach((x) => x.classList.toggle('selected', x === b));
     });
     $('#order').addEventListener('click', (e) => {
       const b = e.target.closest('.choice');

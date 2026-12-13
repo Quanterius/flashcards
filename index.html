@@ -52,6 +52,11 @@
           </div>
         </div>
 
+        <div id="start-box">
+          <span class="field-label">Start with</span>
+          <div class="choices" id="start"></div>
+        </div>
+
         <div id="count-box" hidden>
           <span class="field-label">How many questions?</span>
           <div class="choices" id="count">
@@ -123,9 +128,9 @@
   <div class="modal" id="modal-edit" hidden>
     <div class="modal-box">
       <h2 id="edit-title">Edit card</h2>
-      <label class="field-label" for="edit-q">Question</label>
+      <label class="field-label" for="edit-q" id="edit-q-label">Question</label>
       <textarea id="edit-q" rows="3"></textarea>
-      <label class="field-label" for="edit-a">Answer</label>
+      <label class="field-label" for="edit-a" id="edit-a-label">Answer</label>
       <textarea id="edit-a" rows="7"></textarea>
 
       <details class="test-fields" id="edit-test">

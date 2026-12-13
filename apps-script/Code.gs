@@ -1,5 +1,5 @@
 /**
- * Flash Cards "messenger" (Google Apps Script), version 3
+ * Flash Cards "messenger" (Google Apps Script), version 4
  * ------------------------------------------------
  * This code lives inside your Google Sheet. The flash card app talks to it:
  *   - Reading (list subjects, load cards) works for anyone with the link.
@@ -38,7 +38,7 @@ function doGet(e) {
       const lock = LockService.getScriptLock();
       lock.waitLock(10000);
       try {
-        return json({ ok: true, cards: getCards(p.tab) });
+        return json({ ok: true, cards: getCards(p.tab), labels: getLabels(p.tab) });
       } finally {
         lock.releaseLock();
       }
@@ -63,7 +63,7 @@ function doPost(e) {
     lock.waitLock(10000);
     try {
       switch (body.action) {
-        case 'check':      return json({ ok: true, version: 3 });
+        case 'check':      return json({ ok: true, version: 4 });
         case 'result':     return json({ ok: true, card: recordResult(body.tab, body.id, body.correct) });
         case 'add':        return json({ ok: true, card: addCard(body.tab, body) });
         case 'update':     return json({ ok: true, card: updateCard(body.tab, body.id, body) });
@@ -132,6 +132,15 @@ function getCards(tab) {
   return sheet.getRange(2, 1, last - 1, HEADERS.length).getValues()
     .filter(isCard)
     .map(toCard);
+}
+
+// The titles in A1 and B1 (e.g. "English" and "Spanish") label the two sides of the cards.
+function getLabels(tab) {
+  const h = getSheet(tab).getRange(1, 1, 1, 2).getValues()[0];
+  return {
+    front: String(h[0] || '').trim() || 'Question',
+    back: String(h[1] || '').trim() || 'Answer'
+  };
 }
 
 function toCard(r) {
